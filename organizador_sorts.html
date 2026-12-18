@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizador Gráfico — Algoritmos de Ordenamiento (EDA)</title>
+  <style>
+    :root {
+      --bg-base: #0b1020;
+      --bg-surface: #121930;
+      --bg-card: #17203b;
+      --bg-card-alt: #1c2747;
+      --bg-code: #0d1326;
+      --border: #2a375f;
+      --border-strong: #3c4f85;
+      --text-main: #edf2ff;
+      --text-muted: #a6b4d4;
+      --text-soft: #7f90b8;
+
+      --bubble: #38bdf8;
+      --bubble-bg: rgba(56, 189, 248, 0.12);
+      --bubble-border: rgba(56, 189, 248, 0.35);
+
+      --insertion: #34d399;
+      --insertion-bg: rgba(52, 211, 153, 0.12);
+      --insertion-border: rgba(52, 211, 153, 0.35);
+
+      --selection: #fbbf24;
+      --selection-bg: rgba(251, 191, 36, 0.12);
+      --selection-border: rgba(251, 191, 36, 0.35);
+
+      --accent: #818cf8;
+      --accent-bg: rgba(129, 140, 248, 0.14);
+      --danger: #fb7185;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.10), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.09), transparent 32%),
+        radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.08), transparent 40%),
+        var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Header & Nav */
+    .hero {
+      background: linear-gradient(135deg, rgba(23, 32, 59, 0.96), rgba(16, 23, 44, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.06), rgba(52, 211, 153, 0.05), rgba(251, 191, 36, 0.06));
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .badge.bubble {
+      color: var(--bubble);
+      border-color: var(--bubble-border);
+      background: var(--bubble-bg);
+    }
+
+    .badge.insertion {
+      color: var(--insertion);
+      border-color: var(--insertion-border);
+      background: var(--insertion-bg);
+    }
+
+    .badge.selection {
+      color: var(--selection);
+      border-color: var(--selection-border);
+      background: var(--selection-bg);
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 820px;
+      font-size: 0.98rem;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-link:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: #233058;
+    }
+
+    /* Section Headings */
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      flex-shrink: 0;
+    }
+
+    .section-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Concept Map */
+    .concept-root {
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.18), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .concept-root h3 {
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .concept-root p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .connector-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 24px;
+      margin-bottom: 6px;
+    }
+
+    .connector-branch {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .connector-branch::before {
+      content: "";
+      width: 2px;
+      height: 100%;
+      background: var(--border-strong);
+    }
+
+    @media (max-width: 960px) {
+      .connector-bar {
+        display: none;
+      }
+    }
+
+    .algo-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .algo-node.bubble {
+      border-top: 4px solid var(--bubble);
+    }
+
+    .algo-node.insertion {
+      border-top: 4px solid var(--insertion);
+    }
+
+    .algo-node.selection {
+      border-top: 4px solid var(--selection);
+    }
+
+    .algo-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .algo-title h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .algo-node.bubble h4 {
+      color: var(--bubble);
+    }
+
+    .algo-node.insertion h4 {
+      color: var(--insertion);
+    }
+
+    .algo-node.selection h4 {
+      color: var(--selection);
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .algo-node p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .mini-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .mini-points li {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .mini-points li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 13px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-card-alt);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    th.col-bubble {
+      color: var(--bubble);
+    }
+
+    th.col-insertion {
+      color: var(--insertion);
+    }
+
+    th.col-selection {
+      color: var(--selection);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .tag-yes {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--insertion);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .tag-no {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    code {
+      font-family: Consolas, "Cascadia Code", "Fira Code", monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+
+    /* Metrics Benchmark Summary */
+    .benchmark-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .benchmark-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bench-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .bench-card h4 {
+      font-size: 0.96rem;
+      margin-bottom: 10px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bench-row {
+      display: grid;
+      grid-template-columns: 135px 1fr 1fr;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      align-items: center;
+    }
+
+    .bench-row:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Callout Selection n-1 */
+    .callout-highlight {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(251, 191, 36, 0.04));
+      border: 1px solid var(--selection-border);
+      border-left: 5px solid var(--selection);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .callout-highlight h3 {
+      color: var(--selection);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .callout-highlight p {
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    /* Visual Pass Controls */
+    .controls-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: #25335c;
+    }
+
+    .btn.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.bubble.active {
+      background: var(--bubble-bg);
+      border-color: var(--bubble);
+      color: var(--bubble);
+    }
+
+    .btn.insertion.active {
+      background: var(--insertion-bg);
+      border-color: var(--insertion);
+      color: var(--insertion);
+    }
+
+    .btn.selection.active {
+      background: var(--selection-bg);
+      border-color: var(--selection);
+      color: var(--selection);
+    }
+
+    .input-arr {
+      background: var(--bg-code);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      width: 190px;
+    }
+
+    /* Pass Diagram Cards */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .dot.sorted {
+      background: rgba(52, 211, 153, 0.35);
+      border: 1px solid var(--insertion);
+    }
+
+    .dot.active {
+      background: rgba(56, 189, 248, 0.35);
+      border: 1px solid var(--bubble);
+    }
+
+    .dot.min {
+      background: rgba(251, 191, 36, 0.38);
+      border: 1px solid var(--selection);
+    }
+
+    .dot.swap {
+      background: rgba(251, 113, 133, 0.38);
+      border: 1px solid var(--danger);
+    }
+
+    .passes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pass-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 145px 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .pass-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    .pass-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #fff;
+    }
+
+    .pass-sub {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cell {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      position: relative;
+    }
+
+    .cell span.idx {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .cell.sorted {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--insertion);
+      color: #a7f3d0;
+    }
+
+    .cell.min {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--selection);
+      color: #fde68a;
+    }
+
+    .cell.swapped {
+      background: rgba(251, 113, 133, 0.20);
+      border-color: var(--danger);
+      color: #fecdd3;
+    }
+
+    .cell.key {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--bubble);
+      color: #bae6fd;
+    }
+
+    .pass-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: right;
+      max-width: 310px;
+    }
+
+    @media (max-width: 820px) {
+      .pass-note {
+        text-align: left;
+        max-width: none;
+      }
+    }
+
+    .summary-strip {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .summary-strip strong {
+      color: #fff;
+    }
+
+    /* Guided Code Section */
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .code-panel {
+      display: none;
+    }
+
+    .code-panel.active {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .code-panel.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: Consolas, "Cascadia Code", "Fira Code", monospace;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: #dbeafe;
+    }
+
+    .kw {
+      color: #c084fc;
+      font-weight: 600;
+    }
+
+    .tp {
+      color: #38bdf8;
+    }
+
+    .cm {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .num {
+      color: #fbbf24;
+    }
+
+    .str {
+      color: #34d399;
+    }
+
+    .explain-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .explain-box h3 {
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .step-item {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .step-item strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* ProductoTienda Visual */
+    .product-trace {
+      margin-top: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .product-trace h3 {
+      font-size: 1.05rem;
+      color: var(--selection);
+      margin-bottom: 8px;
+    }
+
+    .product-pass {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+    }
+
+    .product-pass-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .product-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .product-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .p-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+    }
+
+    .p-card.sorted {
+      border-color: var(--insertion);
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .p-card.min {
+      border-color: var(--selection);
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .p-code {
+      font-weight: 700;
+      color: var(--text-soft);
+      font-size: 0.75rem;
+    }
+
+    .p-name {
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .p-price {
+      color: var(--selection);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    footer {
+      margin-top: 38px;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <span class="badge">Estructuras de Datos y Algoritmos (CDS-0202)</span>
+            <span class="badge bubble">BubbleSortOptimizado.java</span>
+            <span class="badge insertion">InsertionSort.java</span>
+            <span class="badge selection">SelectionSort.java</span>
+            <span class="badge selection">OrdenadorObjetosSelection.java</span>
+          </div>
+          <h1>Organizador Gráfico: Algoritmos de Ordenamiento en Java</h1>
+          <p>
+            Síntesis visual del funcionamiento, métricas de rendimiento y código fuente en <code>src/</code> para
+            <strong>Bubble Sort optimizado</strong>, <strong>Insertion Sort</strong>, <strong>Selection Sort</strong>
+            y su aplicación sobre objetos <code>ProductoTienda</code>.
+          </p>
+        </div>
+      </div>
+      <nav class="nav-bar">
+        <a class="nav-link" href="#bloque-a">A. Mapa Conceptual y Cuadro Comparativo</a>
+        <a class="nav-link" href="#bloque-b">B. Diagrama Visual de Pasadas</a>
+        <a class="nav-link" href="#bloque-c">C. Explicación Guiada del Código Fuente</a>
+        <a class="nav-link" href="#productos-section">D. Selection Sort en ProductoTienda</a>
+      </nav>
+    </header>
+
+    <!-- BLOQUE A -->
+    <section id="bloque-a" class="section">
+      <div class="section-header">
+        <div class="section-tag">A</div>
+        <div>
+          <h2>Mapa Conceptual y Cuadro Comparativo</h2>
+          <p class="section-subtitle">Fundamentos del ordenamiento y contraste entre los tres algoritmos implementados
+            en <code>src/</code>.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="concept-root">
+          <h3>¿Qué es el Ordenamiento?</h3>
+          <p>
+            Es el proceso de reorganizar los elementos de una colección según un criterio (en este proyecto, de menor a
+            mayor).
+            Las clases de <code>src/</code> reciben un arreglo <code>original</code>, crean una copia con
+            <code>Arrays.copyOf(...)</code> para no alterar el arreglo recibido, y registran
+            <strong>comparaciones</strong>
+            y <strong>movimientos</strong> (intercambios o desplazamientos) en <code>MetricasOrdenamiento</code>.
+          </p>
+        </div>
+
+        <div class="connector-bar">
+          <div class="connector-branch"></div>
+          <div class="connector-branch"></div>
+          <div class="connector-branch"></div>
+        </div>
+
+        <div class="grid-3">
+          <article class="algo-node bubble">
+            <div class="algo-title">
+              <h4>Bubble Sort Optimizado</h4>
+              <span class="pill">Intercambio adyacente</span>
+            </div>
+            <p>
+              Compara pares vecinos <code>datos[j] &gt; datos[j + 1]</code> y los intercambia para empujar el mayor
+              hacia el final en cada pasada.
+            </p>
+            <ul class="mini-points">
+              <li>Usa la bandera <code>huboIntercambio</code> para detenerse si no hubo cambios.</li>
+              <li>Reduce el límite interno a <code>n - 1 - i</code> porque el extremo derecho ya queda ordenado.</li>
+              <li><strong>Métrica registrada:</strong> comparaciones e <code>intercambios</code>.</li>
+            </ul>
+          </article>
+
+          <article class="algo-node insertion">
+            <div class="algo-title">
+              <h4>Insertion Sort</h4>
+              <span class="pill">Inserción por desplazamientos</span>
+            </div>
+            <p>
+              Toma cada elemento <code>clave = datos[i]</code> y lo inserta en la posición correcta dentro del
+              subarreglo
+              izquierdo ya ordenado.
+            </p>
+            <ul class="mini-points">
+              <li>No intercambia pares continuamente; <strong>desplaza</strong> mayores a la derecha
+                (<code>datos[j + 1] = datos[j]</code>).</li>
+              <li>Corta el ciclo <code>while</code> con <code>break</code> apenas encuentra un valor menor o igual.</li>
+              <li><strong>Métrica registrada:</strong> comparaciones y <code>desplazamientos</code>.</li>
+            </ul>
+          </article>
+
+          <article class="algo-node selection">
+            <div class="algo-title">
+              <h4>Selection Sort</h4>
+              <span class="pill">Selección del mínimo</span>
+            </div>
+            <p>
+              Recorre el tramo no ordenado desde <code>j = i + 1</code> para encontrar el índice del menor elemento
+              (<code>indiceMin</code>) y ubicarlo en <code>i</code>.
+            </p>
+            <ul class="mini-points">
+              <li>Siempre explora todo el subarreglo restante antes de mover elementos.</li>
+              <li>Solo intercambia al final de la pasada si <code>indiceMin != i</code>.</li>
+              <li><strong>Métrica registrada:</strong> comparaciones e <code>intercambios</code> (máx.
+                <code>n - 1</code>).</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criterio</th>
+                <th class="col-bubble">Bubble Sort Optimizado</th>
+                <th class="col-insertion">Insertion Sort</th>
+                <th class="col-selection">Selection Sort</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Idea central</strong></td>
+                <td>Burbujea el mayor hacia el final comparando adyacentes.</td>
+                <td>Inserta <code>clave</code> en el prefijo ordenado desplazando mayores.</td>
+                <td>Busca <code>indiceMin</code> y lo coloca en la posición <code>i</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Tipo de movimiento</strong></td>
+                <td>Intercambios (<code>swap</code> de 3 asignaciones con <code>temp</code>).</td>
+                <td>Desplazamientos (1 asignación por paso + colocación final de <code>clave</code>).</td>
+                <td>Intercambios al cierre de cada pasada (solo si <code>indiceMin != i</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Mejor caso (arreglo ordenado)</strong></td>
+                <td><strong>O(n)</strong>: <code>n - 1</code> comparaciones, <code>0</code> intercambios (corte por
+                  <code>!huboIntercambio</code>).</td>
+                <td><strong>O(n)</strong>: <code>n - 1</code> comparaciones, <code>0</code> desplazamientos (el
+                  <code>else { break; }</code> actúa de inmediato).</td>
+                <td><strong>O(n²)</strong>: <code>n(n - 1)/2</code> comparaciones, <code>0</code> intercambios (no tiene
+                  corte temprano).</td>
+              </tr>
+              <tr>
+                <td><strong>Peor caso (arreglo invertido)</strong></td>
+                <td><strong>O(n²)</strong>: <code>n(n - 1)/2</code> comparaciones y <code>n(n - 1)/2</code>
+                  intercambios.</td>
+                <td><strong>O(n²)</strong>: <code>n(n - 1)/2</code> comparaciones y <code>n(n - 1)/2</code>
+                  desplazamientos.</td>
+                <td><strong>O(n²)</strong> comparaciones, pero <strong>O(n)</strong> movimientos (máximo
+                  <code>n - 1</code> intercambios).</td>
+              </tr>
+              <tr>
+                <td><strong>Estabilidad</strong></td>
+                <td><span class="tag-yes">Estable</span><br /><small>Usa <code>&gt;</code> estricto; no intercambia
+                    iguales.</small></td>
+                <td><span class="tag-yes">Estable</span><br /><small>Usa <code>&gt;</code> estricto; detiene
+                    desplazamiento en iguales.</small></td>
+                <td><span class="tag-no">No estable</span><br /><small>Un intercambio a distancia puede saltar elementos
+                    iguales.</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Benchmark from Main.java -->
+        <div class="benchmark-grid">
+          <div class="bench-card">
+            <h4>Escenario <code>Main.java</code>: Aleatorio <code>{8, 3, 5, 1, 9, 2}</code> <span class="pill">n =
+                6</span></h4>
+            <div class="bench-row">
+              <strong style="color: var(--bubble);">Bubble Opt.</strong>
+              <span>Comparaciones: <strong>15</strong></span>
+              <span>Intercambios: <strong>9</strong></span>
+            </div>
+            <div class="bench-row">
+              <strong style="color: var(--insertion);">Insertion</strong>
+              <span>Comparaciones: <strong>12</strong></span>
+              <span>Desplazamientos: <strong>9</strong></span>
+            </div>
+            <div class="bench-row">
+              <strong style="color: var(--selection);">Selection</strong>
+              <span>Comparaciones: <strong>15</strong></span>
+              <span>Intercambios: <strong>5</strong> (≤ 5)</span>
+            </div>
+          </div>
+
+          <div class="bench-card">
+            <h4>Escenario <code>Main.java</code>: Invertido <code>{6, 5, 4, 3, 2, 1}</code> <span class="pill">n =
+                6</span></h4>
+            <div class="bench-row">
+              <strong style="color: var(--bubble);">Bubble Opt.</strong>
+              <span>Comparaciones: <strong>15</strong></span>
+              <span>Intercambios: <strong>15</strong></span>
+            </div>
+            <div class="bench-row">
+              <strong style="color: var(--insertion);">Insertion</strong>
+              <span>Comparaciones: <strong>15</strong></span>
+              <span>Desplazamientos: <strong>15</strong></span>
+            </div>
+            <div class="bench-row">
+              <strong style="color: var(--selection);">Selection</strong>
+              <span>Comparaciones: <strong>15</strong></span>
+              <span>Intercambios: <strong>3</strong> (≤ 5)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE B -->
+    <section id="bloque-b" class="section">
+      <div class="section-header">
+        <div class="section-tag">B</div>
+        <div>
+          <h2>Diagrama Visual de Pasadas</h2>
+          <p class="section-subtitle">Evolución paso a paso del arreglo para cada algoritmo ejecutando exactamente las
+            reglas de <code>src/</code>.</p>
+        </div>
+      </div>
+
+      <div class="callout-highlight">
+        <h3>¿Por qué Selection Sort realiza como máximo <code>n - 1</code> intercambios?</h3>
+        <p>
+          A diferencia de Bubble Sort (que intercambia dentro del ciclo interno cada vez que un par está desordenado),
+          Selection Sort solo actualiza la variable <code>indiceMin</code> durante el recorrido interno <code>j</code>.
+          El intercambio ocurre <strong>una única vez al finalizar cada pasada externa <code>i</code></strong> (de
+          <code>0</code> a <code>n - 2</code>, es decir,
+          <code>n - 1</code> pasadas en total), y además <strong>se omite</strong> cuando el mínimo ya está en su sitio
+          (<code>indiceMin == i</code>).
+          Por eso, para <code>n = 6</code> elementos nunca hará más de <code>5</code> intercambios, incluso en el peor
+          caso invertido.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="controls-panel">
+          <div class="control-group" aria-label="Selector de algoritmo">
+            <button class="btn selection active" data-algo="selection">Selection Sort</button>
+            <button class="btn bubble" data-algo="bubble">Bubble Sort Opt.</button>
+            <button class="btn insertion" data-algo="insertion">Insertion Sort</button>
+          </div>
+
+          <div class="control-group" aria-label="Escenarios de prueba">
+            <button class="btn active" data-preset="8,3,5,1,9,2">Aleatorio (Main)</button>
+            <button class="btn" data-preset="6,5,4,3,2,1">Invertido (Main)</button>
+            <button class="btn" data-preset="1,2,3,5,4,6">Casi ordenado</button>
+            <input id="customArrayInput" class="input-arr" type="text" value="8,3,5,1,9,2"
+              aria-label="Arreglo personalizado" />
+            <button id="applyCustomBtn" class="btn">Simular</button>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="dot sorted"></span> Posición consolidada</span>
+          <span class="legend-item"><span class="dot min"></span> <code>indiceMin</code> seleccionado</span>
+          <span class="legend-item"><span class="dot active"></span> Elemento <code>clave</code> insertado</span>
+          <span class="legend-item"><span class="dot swap"></span> Elemento movido / intercambiado en la pasada</span>
+        </div>
+
+        <div id="passesContainer" class="passes-list"></div>
+        <div id="summaryStrip" class="summary-strip"></div>
+      </div>
+    </section>
+
+    <!-- BLOQUE C -->
+    <section id="bloque-c" class="section">
+      <div class="section-header">
+        <div class="section-tag">C</div>
+        <div>
+          <h2>Explicación Guiada del Código Fuente (<code>src/</code>)</h2>
+          <p class="section-subtitle">Análisis de ciclos, condiciones, variables y contadores implementados en los 4
+            archivos Java principales.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="code-tabs">
+          <button class="btn bubble active" data-code="code-bubble">BubbleSortOptimizado.java</button>
+          <button class="btn insertion" data-code="code-insertion">InsertionSort.java</button>
+          <button class="btn selection" data-code="code-selection">SelectionSort.java</button>
+          <button class="btn selection" data-code="code-objetos">OrdenadorObjetosSelection.java</button>
+        </div>
+
+        <!-- BubbleSortOptimizado -->
+        <div id="code-bubble" class="code-panel active">
+          <pre><span class="kw">public</span> <span class="tp">MetricasOrdenamiento</span> ordenar(<span class="kw">int</span>[] original) {
+    <span class="kw">int</span>[] datos = Arrays.copyOf(original, original.length);
+    <span class="kw">int</span> n = datos.length;
+    <span class="kw">int</span> comparaciones = <span class="num">0</span>;
+    <span class="kw">int</span> intercambios = <span class="num">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n - <span class="num">1</span>; i++) {
+        <span class="kw">boolean</span> huboIntercambio = <span class="kw">false</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; n - <span class="num">1</span> - i; j++) {
+            comparaciones++;
+            <span class="kw">if</span> (datos[j] &gt; datos[j + <span class="num">1</span>]) {
+                <span class="kw">int</span> temp = datos[j];
+                datos[j] = datos[j + <span class="num">1</span>];
+                datos[j + <span class="num">1</span>] = temp;
+                intercambios++;
+                huboIntercambio = <span class="kw">true</span>;
+            }
+        }
+        <span class="kw">if</span> (!huboIntercambio) {
+            <span class="kw">break</span>;
+        }
+    }
+    <span class="kw">return new</span> <span class="tp">MetricasOrdenamiento</span>(datos, comparaciones, intercambios);
+}</pre>
+          <div class="explain-box">
+            <h3>Cómo funciona <code>BubbleSortOptimizado</code></h3>
+            <div class="step-item">
+              <strong>1. Copia y contadores iniciales</strong>
+              <code>Arrays.copyOf</code> protege el arreglo <code>original</code>. Los contadores
+              <code>comparaciones</code> e <code>intercambios</code> inician en <code>0</code>.
+            </div>
+            <div class="step-item">
+              <strong>2. Bandera de optimización (<code>huboIntercambio</code>)</strong>
+              Antes de cada pasada <code>i</code> se reinicia a <code>false</code>. Si el ciclo interno termina sin
+              activarla, el arreglo ya está ordenado y <code>if (!huboIntercambio) break;</code> evita pasadas inútiles.
+            </div>
+            <div class="step-item">
+              <strong>3. Ciclo interno decreciente (<code>j &lt; n - 1 - i</code>)</strong>
+              En cada iteración incrementa <code>comparaciones++</code> antes de evaluar
+              <code>datos[j] &gt; datos[j + 1]</code>. Si el izquierdo es mayor, realiza el intercambio con
+              <code>temp</code> e incrementa <code>intercambios++</code>.
+            </div>
+            <div class="step-item">
+              <strong>4. Retorno de métricas</strong>
+              Empaqueta <code>datos</code>, <code>comparaciones</code> e <code>intercambios</code> (como
+              <code>movimientos</code>) en <code>MetricasOrdenamiento</code>.
+            </div>
+          </div>
+        </div>
+
+        <!-- InsertionSort -->
+        <div id="code-insertion" class="code-panel">
+          <pre><span class="kw">public</span> <span class="tp">MetricasOrdenamiento</span> ordenar(<span class="kw">int</span>[] original) {
+    <span class="kw">int</span>[] datos = Arrays.copyOf(original, original.length);
+    <span class="kw">int</span> comparaciones = <span class="num">0</span>;
+    <span class="kw">int</span> desplazamientos = <span class="num">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; datos.length; i++) {
+        <span class="kw">int</span> clave = datos[i];
+        <span class="kw">int</span> j = i - <span class="num">1</span>;
+        <span class="kw">while</span> (j &gt;= <span class="num">0</span>) {
+            comparaciones++;
+            <span class="kw">if</span> (datos[j] &gt; clave) {
+                datos[j + <span class="num">1</span>] = datos[j];
+                desplazamientos++;
+                j--;
+            } <span class="kw">else</span> {
+                <span class="kw">break</span>;
+            }
+        }
+        datos[j + <span class="num">1</span>] = clave;
+    }
+    <span class="kw">return new</span> <span class="tp">MetricasOrdenamiento</span>(datos, comparaciones, desplazamientos);
+}</pre>
+          <div class="explain-box">
+            <h3>Cómo funciona <code>InsertionSort</code></h3>
+            <div class="step-item">
+              <strong>1. Inicio desde <code>i = 1</code> y variable <code>clave</code></strong>
+              Se asume que <code>datos[0]</code> ya forma un subarreglo ordenado de tamaño 1. En cada paso se guarda el
+              valor a insertar en <code>clave = datos[i]</code>.
+            </div>
+            <div class="step-item">
+              <strong>2. Retroceso con <code>while (j &gt;= 0)</code></strong>
+              Compara hacia atrás desde <code>j = i - 1</code>. Cada evaluación dentro del <code>while</code> suma
+              <code>comparaciones++</code>.
+            </div>
+            <div class="step-item">
+              <strong>3. Desplazamiento o corte temprano</strong>
+              Si <code>datos[j] &gt; clave</code>, corre el elemento una casilla a la derecha
+              (<code>datos[j + 1] = datos[j]</code>) y suma <code>desplazamientos++</code>. Si no es mayor, ejecuta
+              <code>break</code> porque el resto a la izquierda ya es menor o igual.
+            </div>
+            <div class="step-item">
+              <strong>4. Inserción final</strong>
+              Coloca <code>clave</code> en el hueco libre <code>datos[j + 1]</code> y retorna
+              <code>MetricasOrdenamiento</code> con <code>desplazamientos</code>.
+            </div>
+          </div>
+        </div>
+
+        <!-- SelectionSort -->
+        <div id="code-selection" class="code-panel">
+          <pre><span class="kw">public</span> <span class="tp">MetricasOrdenamiento</span> ordenar(<span class="kw">int</span>[] original) {
+    <span class="kw">int</span>[] datos = Arrays.copyOf(original, original.length);
+    <span class="kw">int</span> comparaciones = <span class="num">0</span>;
+    <span class="kw">int</span> intercambios = <span class="num">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; datos.length - <span class="num">1</span>; i++) {
+        <span class="kw">int</span> indiceMin = i;
+
+        <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="num">1</span>; j &lt; datos.length; j++) {
+            comparaciones++;
+            <span class="kw">if</span> (datos[j] &lt; datos[indiceMin]) {
+                indiceMin = j;
+            }
+        }
+
+        <span class="kw">if</span> (indiceMin != i) {
+            <span class="kw">int</span> temporal = datos[i];
+            datos[i] = datos[indiceMin];
+            datos[indiceMin] = temporal;
+            intercambios++;
+        }
+    }
+    <span class="kw">return new</span> <span class="tp">MetricasOrdenamiento</span>(datos, comparaciones, intercambios);
+}</pre>
+          <div class="explain-box">
+            <h3>Cómo funciona <code>SelectionSort</code></h3>
+            <div class="step-item">
+              <strong>1. Hipótesis inicial de mínimo (<code>indiceMin = i</code>)</strong>
+              En cada pasada externa <code>i</code> (desde <code>0</code> hasta <code>n - 2</code>) se asume que el
+              menor está en <code>i</code>.
+            </div>
+            <div class="step-item">
+              <strong>2. Búsqueda exhaustiva con <code>j = i + 1</code></strong>
+              Por cada candidato posterior incrementa <code>comparaciones++</code>. Si
+              <code>datos[j] &lt; datos[indiceMin]</code>, actualiza <code>indiceMin = j</code> sin mover todavía ningún
+              dato.
+            </div>
+            <div class="step-item">
+              <strong>3. Intercambio condicionado (<code>indiceMin != i</code>)</strong>
+              Al terminar la búsqueda, solo intercambia <code>datos[i]</code> con <code>datos[indiceMin]</code> e
+              incrementa <code>intercambios++</code> cuando el mínimo encontrado está en otra posición.
+            </div>
+            <div class="step-item">
+              <strong>4. Resultado en <code>MetricasOrdenamiento</code></strong>
+              Devuelve el arreglo ordenado, el total fijo de <code>n(n-1)/2</code> comparaciones y a lo sumo
+              <code>n - 1</code> intercambios.
+            </div>
+          </div>
+        </div>
+
+        <!-- OrdenadorObjetosSelection -->
+        <div id="code-objetos" class="code-panel">
+          <pre><span class="kw">public</span> <span class="tp">ProductoTienda</span>[] ordenarPorPrecio(<span class="tp">ProductoTienda</span>[] original) {
+    <span class="tp">ProductoTienda</span>[] datos = Arrays.copyOf(original, original.length);
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; datos.length - <span class="num">1</span>; i++) {
+        <span class="kw">int</span> indiceMin = i;
+
+        <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="num">1</span>; j &lt; datos.length; j++) {
+            <span class="kw">if</span> (datos[j].getPrecio() &lt; datos[indiceMin].getPrecio()) {
+                indiceMin = j;
+            }
+        }
+
+        <span class="kw">if</span> (indiceMin != i) {
+            <span class="tp">ProductoTienda</span> temporal = datos[i];
+            datos[i] = datos[indiceMin];
+            datos[indiceMin] = temporal;
+        }
+    }
+    <span class="kw">return</span> datos;
+}</pre>
+          <div class="explain-box">
+            <h3>Cómo funciona <code>OrdenadorObjetosSelection</code></h3>
+            <div class="step-item">
+              <strong>1. Copia del arreglo de objetos</strong>
+              <code>Arrays.copyOf(original, original.length)</code> crea un nuevo arreglo <code>ProductoTienda[]</code>
+              para no modificar el catálogo original pasado desde <code>Main</code>.
+            </div>
+            <div class="step-item">
+              <strong>2. Comparación por atributo (<code>getPrecio()</code>)</strong>
+              En vez de comparar enteros directamente, consulta el atributo encapsulado <code>precio</code> de tipo
+              <code>double</code> mediante <code>datos[j].getPrecio() &lt; datos[indiceMin].getPrecio()</code>.
+            </div>
+            <div class="step-item">
+              <strong>3. Intercambio de referencias completas</strong>
+              Cuando <code>indiceMin != i</code>, la variable <code>ProductoTienda temporal</code> intercambia el objeto
+              completo (código, nombre y precio juntos), manteniendo íntegros sus datos.
+            </div>
+            <div class="step-item">
+              <strong>4. Retorno directo del arreglo</strong>
+              Devuelve <code>ProductoTienda[]</code> ordenado ascendentemente por precio sin usar contadores
+              adicionales.
+            </div>
+          </div>
+        </div>
+
+        <!-- Product trace -->
+        <div id="productos-section" class="product-trace">
+          <h3>Traza Visual: <code>OrdenadorObjetosSelection</code> sobre el catálogo de <code>Main.java</code></h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            Catálogo inicial: <code>P01-Teclado ($32.50)</code>, <code>P02-Mouse ($14.00)</code>,
+            <code>P03-Monitor ($185.00)</code>, <code>P04-Cable USB ($6.50)</code>.
+            Con <code>n = 4</code> productos, ejecuta <code>3</code> pasadas y realiza únicamente <strong>2
+              intercambios</strong> (el máximo posible es <code>n - 1 = 3</code>).
+          </p>
+
+          <div class="product-pass">
+            <div class="product-pass-title">
+              <span>Pasada i = 0 — Busca mínimo entre índices 0..3</span>
+              <span style="color: var(--selection);">indiceMin = 3 (P04, $6.50) → 3 != 0 → Intercambia pos 0 y 3</span>
+            </div>
+            <div class="product-cards">
+              <div class="p-card sorted">
+                <div class="p-code">[0] P04 (fijo)</div>
+                <div class="p-name">Cable USB</div>
+                <div class="p-price">$6.50</div>
+              </div>
+              <div class="p-card">
+                <div class="p-code">[1] P02</div>
+                <div class="p-name">Mouse</div>
+                <div class="p-price">$14.00</div>
+              </div>
+              <div class="p-card">
+                <div class="p-code">[2] P03</div>
+                <div class="p-name">Monitor</div>
+                <div class="p-price">$185.00</div>
+              </div>
+              <div class="p-card min">
+                <div class="p-code">[3] P01 (movido)</div>
+                <div class="p-name">Teclado</div>
+                <div class="p-price">$32.50</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-pass">
+            <div class="product-pass-title">
+              <span>Pasada i = 1 — Busca mínimo entre índices 1..3</span>
+              <span style="color: var(--insertion);">indiceMin = 1 (P02, $14.00) → indiceMin == i → Sin
+                intercambio</span>
+            </div>
+            <div class="product-cards">
+              <div class="p-card sorted">
+                <div class="p-code">[0] P04 (fijo)</div>
+                <div class="p-name">Cable USB</div>
+                <div class="p-price">$6.50</div>
+              </div>
+              <div class="p-card sorted">
+                <div class="p-code">[1] P02 (fijo)</div>
+                <div class="p-name">Mouse</div>
+                <div class="p-price">$14.00</div>
+              </div>
+              <div class="p-card">
+                <div class="p-code">[2] P03</div>
+                <div class="p-name">Monitor</div>
+                <div class="p-price">$185.00</div>
+              </div>
+              <div class="p-card">
+                <div class="p-code">[3] P01</div>
+                <div class="p-name">Teclado</div>
+                <div class="p-price">$32.50</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-pass">
+            <div class="product-pass-title">
+              <span>Pasada i = 2 — Busca mínimo entre índices 2..3</span>
+              <span style="color: var(--selection);">indiceMin = 3 (P01, $32.50) → 3 != 2 → Intercambia pos 2 y 3</span>
+            </div>
+            <div class="product-cards">
+              <div class="p-card sorted">
+                <div class="p-code">[0] P04</div>
+                <div class="p-name">Cable USB</div>
+                <div class="p-price">$6.50</div>
+              </div>
+              <div class="p-card sorted">
+                <div class="p-code">[1] P02</div>
+                <div class="p-name">Mouse</div>
+                <div class="p-price">$14.00</div>
+              </div>
+              <div class="p-card sorted">
+                <div class="p-code">[2] P01</div>
+                <div class="p-name">Teclado</div>
+                <div class="p-price">$32.50</div>
+              </div>
+              <div class="p-card sorted">
+                <div class="p-code">[3] P03</div>
+                <div class="p-name">Monitor</div>
+                <div class="p-price">$185.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Organizador gráfico autocontenido generado a partir del código fuente en <code>src/</code> • Clases auxiliares:
+      <code>MetricasOrdenamiento.java</code>, <code>ProductoTienda.java</code>, <code>ComparadorEscenarios.java</code> y
+      <code>Main.java</code>.
+    </footer>
+  </div>
+
+  <script>
+    // Simulación fiel a los métodos Java de src/
+    function simularSelection(original) {
+      const datos = [...original];
+      const n = datos.length;
+      let comparaciones = 0;
+      let intercambios = 0;
+      const pasos = [{
+        etiqueta: "Estado inicial",
+        sub: "Arreglo original copiado",
+        datos: [...datos],
+        sortedUntil: -1,
+        minIdx: -1,
+        swapped: [],
+        nota: "Listo para iniciar " + Math.max(0, n - 1) + " pasadas."
+      }];
+
+      for (let i = 0; i < n - 1; i++) {
+        let indiceMin = i;
+        let compPasada = 0;
+        for (let j = i + 1; j < n; j++) {
+          comparaciones++;
+          compPasada++;
+          if (datos[j] < datos[indiceMin]) {
+            indiceMin = j;
+          }
+        }
+        const swapped = [];
+        let nota = `Mínimo hallado: ${datos[indiceMin]} (índice ${indiceMin}). `;
+        if (indiceMin !== i) {
+          const temp = datos[i];
+          datos[i] = datos[indiceMin];
+          datos[indiceMin] = temp;
+          intercambios++;
+          swapped.push(i, indiceMin);
+          nota += `Como indiceMin != ${i}, intercambia posiciones ${i} y ${indiceMin}.`;
+        } else {
+          nota += `Como indiceMin == ${i}, no realiza intercambio.`;
+        }
+        pasos.push({
+          etiqueta: `Pasada i = ${i}`,
+          sub: `${compPasada} comparaciones`,
+          datos: [...datos],
+          sortedUntil: i === n - 2 ? n - 1 : i,
+          minIdx: i,
+          swapped,
+          nota
+        });
+      }
+
+      return { datos, comparaciones, movimientos: intercambios, nombreMov: "Intercambios", pasos };
+    }
+
+    function simularBubble(original) {
+      const datos = [...original];
+      const n = datos.length;
+      let comparaciones = 0;
+      let intercambios = 0;
+      const pasos = [{
+        etiqueta: "Estado inicial",
+        sub: "Arreglo original copiado",
+        datos: [...datos],
+        sortedFrom: n,
+        swapped: [],
+        nota: "Compara vecinos adyacentes de izquierda a derecha."
+      }];
+
+      for (let i = 0; i < n - 1; i++) {
+        let huboIntercambio = false;
+        let compPasada = 0;
+        let swapPasada = 0;
+        const movidos = new Set();
+
+        for (let j = 0; j < n - 1 - i; j++) {
+          comparaciones++;
+          compPasada++;
+          if (datos[j] > datos[j + 1]) {
+            const temp = datos[j];
+            datos[j] = datos[j + 1];
+            datos[j + 1] = temp;
+            intercambios++;
+            swapPasada++;
+            huboIntercambio = true;
+            movidos.add(j);
+            movidos.add(j + 1);
+          }
+        }
+
+        const sortedFrom = !huboIntercambio ? 0 : (i === n - 2 ? 0 : n - 1 - i);
+        const nota = !huboIntercambio
+          ? `0 intercambios en la pasada: huboIntercambio = false → break temprano.`
+          : `${swapPasada} intercambio(s); el valor ${datos[n - 1 - i]} queda fijo al final.`;
+
+        pasos.push({
+          etiqueta: `Pasada i = ${i}`,
+          sub: `${compPasada} comparaciones`,
+          datos: [...datos],
+          sortedFrom,
+          swapped: Array.from(movidos),
+          nota
+        });
+
+        if (!huboIntercambio) break;
+      }
+
+      return { datos, comparaciones, movimientos: intercambios, nombreMov: "Intercambios", pasos };
+    }
+
+    function simularInsertion(original) {
+      const datos = [...original];
+      const n = datos.length;
+      let comparaciones = 0;
+      let desplazamientos = 0;
+      const pasos = [{
+        etiqueta: "Estado inicial",
+        sub: "Prefijo [0] ordenado",
+        datos: [...datos],
+        sortedUntil: 0,
+        keyIdx: -1,
+        swapped: [],
+        nota: "Se asume datos[0] ordenado; inicia ciclo en i = 1."
+      }];
+
+      for (let i = 1; i < n; i++) {
+        const clave = datos[i];
+        let j = i - 1;
+        let compPasada = 0;
+        let despPasada = 0;
+        const movidos = [];
+
+        while (j >= 0) {
+          comparaciones++;
+          compPasada++;
+          if (datos[j] > clave) {
+            datos[j + 1] = datos[j];
+            desplazamientos++;
+            despPasada++;
+            movidos.push(j + 1);
+            j--;
+          } else {
+            break;
+          }
+        }
+        datos[j + 1] = clave;
+
+        pasos.push({
+          etiqueta: `Pasada i = ${i}`,
+          sub: `clave = ${clave} (${compPasada} comp.)`,
+          datos: [...datos],
+          sortedUntil: i,
+          keyIdx: j + 1,
+          swapped: movidos,
+          nota: despPasada > 0
+            ? `Desplaza ${despPasada} elemento(s) a la derecha e inserta ${clave} en índice ${j + 1}.`
+            : `datos[${j}] <= ${clave}: break inmediato (0 desplazamientos).`
+        });
+      }
+
+      return { datos, comparaciones, movimientos: desplazamientos, nombreMov: "Desplazamientos", pasos };
+    }
+
+    // Estado de la UI
+    let algoActual = "selection";
+    let arregloActual = [8, 3, 5, 1, 9, 2];
+
+    const passesContainer = document.getElementById("passesContainer");
+    const summaryStrip = document.getElementById("summaryStrip");
+    const customInput = document.getElementById("customArrayInput");
+
+    function renderSimulacion() {
+      let res;
+      if (algoActual === "selection") res = simularSelection(arregloActual);
+      else if (algoActual === "bubble") res = simularBubble(arregloActual);
+      else res = simularInsertion(arregloActual);
+
+      passesContainer.innerHTML = "";
+      res.pasos.forEach((paso) => {
+        const row = document.createElement("div");
+        row.className = "pass-row";
+
+        const labelDiv = document.createElement("div");
+        labelDiv.innerHTML = `<div class="pass-label">${paso.etiqueta}</div><div class="pass-sub">${paso.sub}</div>`;
+
+        const cellsDiv = document.createElement("div");
+        cellsDiv.className = "cells";
+
+        paso.datos.forEach((val, idx) => {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+
+          if (algoActual === "selection") {
+            if (idx <= paso.sortedUntil) cell.classList.add("sorted");
+            if (paso.swapped.includes(idx)) cell.classList.add("swapped");
+            if (idx === paso.minIdx && !paso.swapped.includes(idx) && paso.etiqueta !== "Estado inicial") {
+              cell.classList.add("min");
+            }
+          } else if (algoActual === "bubble") {
+            if (idx >= paso.sortedFrom) cell.classList.add("sorted");
+            if (paso.swapped.includes(idx)) cell.classList.add("swapped");
+          } else {
+            if (idx <= paso.sortedUntil) cell.classList.add("sorted");
+            if (paso.swapped.includes(idx)) cell.classList.add("swapped");
+            if (idx === paso.keyIdx) cell.classList.add("key");
+          }
+
+          cell.innerHTML = `${val}<span class="idx">[${idx}]</span>`;
+          cellsDiv.appendChild(cell);
+        });
+
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "pass-note";
+        noteDiv.textContent = paso.nota;
+
+        row.appendChild(labelDiv);
+        row.appendChild(cellsDiv);
+        row.appendChild(noteDiv);
+        passesContainer.appendChild(row);
+      });
+
+      const n = arregloActual.length;
+      const extraMax = algoActual === "selection" ? ` (máximo teórico: n - 1 = ${Math.max(0, n - 1)})` : "";
+      summaryStrip.innerHTML = `
+        <span><strong>Arreglo de entrada:</strong> [${arregloActual.join(", ")}] (n = ${n})</span>
+        <span><strong>Resultado ordenado:</strong> [${res.datos.join(", ")}]</span>
+        <span><strong>Comparaciones totales:</strong> ${res.comparaciones}</span>
+        <span><strong>${res.nombreMov} totales:</strong> ${res.movimientos}${extraMax}</span>
+      `;
+    }
+
+    // Eventos selector de algoritmo
+    document.querySelectorAll("[data-algo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-algo]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        algoActual = btn.dataset.algo;
+        renderSimulacion();
+      });
+    });
+
+    // Eventos presets
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const nums = btn.dataset.preset.split(",").map(Number);
+        arregloActual = nums;
+        customInput.value = nums.join(",");
+        renderSimulacion();
+      });
+    });
+
+    // Arreglo personalizado
+    document.getElementById("applyCustomBtn").addEventListener("click", () => {
+      const parsed = customInput.value
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s !== "")
+        .map(Number)
+        .filter((n) => !Number.isNaN(n));
+
+      if (parsed.length >= 2 && parsed.length <= 12) {
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+        arregloActual = parsed;
+        renderSimulacion();
+      } else {
+        alert("Ingresa entre 2 y 12 números enteros separados por coma (ej: 8,3,5,1,9,2).");
+      }
+    });
+
+    // Tabs de código fuente
+    document.querySelectorAll("[data-code]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-code]").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".code-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.code).classList.add("active");
+      });
+    });
+
+    // Render inicial
+    renderSimulacion();
+  </script>
+</body>
+
+</html>
